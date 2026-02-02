@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  endee:
+    image: endeelabs/endee:latest
+    container_name: endee_db
+    ports:
+      - "8080:8080"
+    volumes:
+      - endee_data:/data
+    restart: unless-stopped
+
+  fastapi-app:
+    build: .
+    container_name: semantic_search_api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENDEE_URL=http://endee:8080
+    depends_on:
+      - endee
+    volumes:
+      - ./app.py:/app/app.py
+    command: uvicorn app:app --host 0.0.0.0 --port 8000 --reload
+    restart: unless-stopped
+
+volumes:
+  endee_data:
